@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Study Planner</title>
+    <link rel="stylesheet" href="study-planner.css">
+    <script src="study-planner.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="study-planner.html" aria-label="Study Planner home">
+                <span class="brand-mark" aria-hidden="true">S</span>
+                <span>Study<span class="brand-light">flow</span></span>
+            </a>
+
+            <div class="sidebar-label">YOUR WORKSPACE</div>
+            <label class="field-label" for="plan-select">Preparation plans</label>
+            <select id="plan-select" class="plan-select" aria-label="Choose a preparation plan"></select>
+            <button type="button" class="button button-side" id="new-plan-button">
+                <span aria-hidden="true">＋</span> Create a plan
+            </button>
+
+            <div class="sidebar-note">
+                <span class="note-icon" aria-hidden="true">✦</span>
+                <strong>Small steps add up.</strong>
+                <p>Make a realistic plan, show up each day, and keep your progress visible.</p>
+            </div>
+            <div class="sidebar-footer">Saved on this device · Private to this browser</div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow" id="today-label"></p>
+                    <h1 id="page-title">Your study space</h1>
+                </div>
+                <button type="button" class="button button-primary top-create" id="top-create-button">＋ New plan</button>
+            </header>
+
+            <section id="empty-state" class="empty-state" hidden>
+                <div class="empty-illustration" aria-hidden="true">✎</div>
+                <p class="eyebrow">A fresh start</p>
+                <h2>Make a plan that works for you.</h2>
+                <p>Choose your exam, decide how many days you have, and add the topics you want to study.</p>
+                <button type="button" class="button button-primary" id="empty-create-button">Create your first plan</button>
+            </section>
+
+            <div id="planner-view" hidden>
+                <section class="summary-grid" aria-label="Plan progress">
+                    <article class="summary-card summary-main">
+                        <div class="summary-heading">
+                            <span class="summary-icon violet" aria-hidden="true">▦</span>
+                            <span>Plan progress</span>
+                        </div>
+                        <div class="progress-line">
+                            <strong id="progress-value">0%</strong>
+                            <span id="progress-count">0 of 0 subtopics complete</span>
+                        </div>
+                        <div class="progress-track" role="progressbar" aria-label="Plan completion" aria-valuemin="0" aria-valuemax="100">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                    </article>
+                    <article class="summary-card">
+                        <div class="summary-heading">
+                            <span class="summary-icon peach" aria-hidden="true">◷</span>
+                            <span>Days in plan</span>
+                        </div>
+                        <strong class="summary-number" id="days-count">0</strong>
+                        <span class="summary-caption" id="plan-dates"></span>
+                    </article>
+                    <article class="summary-card">
+                        <div class="summary-heading">
+                            <span class="summary-icon green" aria-hidden="true">✓</span>
+                            <span>Subtopics left</span>
+                        </div>
+                        <strong class="summary-number" id="remaining-count">0</strong>
+                        <span class="summary-caption">Keep going at your own pace</span>
+                    </article>
+                </section>
+
+                <section class="planner-layout">
+                    <div class="calendar-panel panel">
+                        <div class="section-heading">
+                            <div>
+                                <p class="eyebrow">Your schedule</p>
+                                <h2 id="calendar-month"></h2>
+                            </div>
+                            <div class="calendar-controls">
+                                <button type="button" class="icon-button" id="previous-month" aria-label="Previous month">‹</button>
+                                <button type="button" class="icon-button" id="next-month" aria-label="Next month">›</button>
+                            </div>
+                        </div>
+                        <div class="calendar-grid calendar-weekdays" aria-hidden="true">
+                            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                        </div>
+                        <div id="calendar-days" class="calendar-grid" role="group" aria-label="Calendar days"></div>
+                        <div class="calendar-legend">
+                            <span><i class="legend-dot planned"></i> Planned topics</span>
+                            <span><i class="legend-dot done"></i> All subtopics complete</span>
+                        </div>
+                    </div>
+
+                    <aside class="focus-panel panel">
+                        <p class="eyebrow">A gentle reminder</p>
+                        <h3>Progress, not perfection.</h3>
+                        <p>Tap a date to see its topics. Open a topic to add smaller study steps, then tick off each subtopic with its own photo proof.</p>
+                        <div class="focus-divider"></div>
+                        <div class="focus-label">YOUR PLAN</div>
+                        <strong id="focus-plan-title">—</strong>
+                        <span id="focus-plan-exam"></span>
+                    </aside>
+                </section>
+
+                <section class="topics-section">
+                    <div class="topics-heading">
+                        <div>
+                            <p class="eyebrow">Daily checklist</p>
+                            <h2 id="selected-date-heading"></h2>
+                            <p class="section-subtitle" id="selected-date-subtitle"></p>
+                        </div>
+                        <button type="button" class="button button-outline" id="add-topic-button">＋ Add topics</button>
+                    </div>
+                    <div id="topic-list" class="topic-list"></div>
+                </section>
+                <div class="danger-zone">
+                    <button type="button" class="text-button text-danger" id="delete-plan-button">Delete this plan</button>
+                </div>
+            </div>
+
+            <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+        </main>
+    </div>
+
+    <dialog id="plan-dialog" class="dialog">
+        <form id="plan-form" method="dialog">
+            <div class="dialog-heading">
+                <div>
+                    <p class="eyebrow">Build your schedule</p>
+                    <h2 id="dialog-title">Create a preparation plan</h2>
+                </div>
+                <button type="button" class="icon-button close-dialog" aria-label="Close">×</button>
+            </div>
+            <div class="form-grid">
+                <label class="form-field form-full">
+                    <span>Exam or preparation heading</span>
+                    <input id="exam-title" name="title" type="text" maxlength="100" placeholder="e.g. Biology final exam" required>
+                </label>
+                <label class="form-field">
+                    <span>First day of the plan</span>
+                    <input id="start-date" name="startDate" type="date" required>
+                </label>
+                <label class="form-field">
+                    <span>How many days?</span>
+                    <input id="duration" name="duration" type="number" min="1" max="365" value="14" required>
+                </label>
+                <label class="form-field form-full">
+                    <span>Exam date <small>(optional)</small></span>
+                    <input id="exam-date" name="examDate" type="date">
+                </label>
+            </div>
+            <div class="topics-form-heading">
+                <div>
+                    <h3>Assign your topics</h3>
+                    <p>Add a study guide and a study time for each topic.</p>
+                </div>
+                <button type="button" class="button button-outline button-small" id="add-topic-row">＋ Topic</button>
+            </div>
+            <div id="topic-form-list" class="topic-form-list"></div>
+            <p class="form-hint">You can also add more topics later from a day in your calendar.</p>
+            <p class="form-error" id="form-error" role="alert"></p>
+            <div class="dialog-actions">
+                <button type="button" class="button button-quiet cancel-dialog">Cancel</button>
+                <button type="submit" class="button button-primary">Save plan</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="add-topics-dialog" class="dialog">
+        <form id="add-topics-form" method="dialog">
+            <div class="dialog-heading">
+                <div>
+                    <p class="eyebrow">Keep planning</p>
+                    <h2>Add topics to this plan</h2>
+                </div>
+                <button type="button" class="icon-button close-dialog" aria-label="Close">×</button>
+            </div>
+            <div id="add-topic-form-list" class="topic-form-list"></div>
+            <button type="button" class="button button-outline button-small" id="add-more-topic-row">＋ Another topic</button>
+            <p class="form-error" id="add-form-error" role="alert"></p>
+            <div class="dialog-actions">
+                <button type="button" class="button button-quiet cancel-dialog">Cancel</button>
+                <button type="submit" class="button button-primary">Add to plan</button>
+            </div>
+        </form>
+    </dialog>
+
+    <input id="proof-file-input" type="file" accept="image/*" hidden>
+</body>
+</html>
